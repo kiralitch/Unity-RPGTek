@@ -4,10 +4,11 @@ using UnityEngine;
 public class Player : MonoBehaviour
 {
     #region UnityFunction
-
+    
     private void Awake()
     {
         AnimInit();
+        Cam = Camera.main;
     }
 
     private void Update()
@@ -32,6 +33,9 @@ public class Player : MonoBehaviour
     private float _speed;
     private float KeyBoardInput; //键盘输入
     private float JoyStickInput; //遥感输入
+    
+    //相机变量
+    private Camera Cam;
 
     /// <summary>
     /// 动画机初始化
@@ -88,7 +92,10 @@ public class Player : MonoBehaviour
     {
         if (_characterController == null) return;
 
-        Vector3 direction = x * Vector3.right + z * Vector3.forward; //x为向量左右方向，z为上下方向
+        Vector3 direction = x * Cam.transform.right + z * Cam.transform.forward; //x为向量左右方向，z为上下方向
+
+        direction.y = 0f; //因为相机有角度是有y轴的，于是为了把y轴锁定为0就可以了
+
         transform.forward = direction; //改变当前坐标移动方向
         
         _characterController.Move(MoveSpeed * Time.deltaTime * direction);

@@ -29,7 +29,7 @@ public class AnimatorManager : MonoBehaviour
     /// <param name="notifyReady">动画准备帧</param>
     /// <param name="notifybegin">动画开始帧</param>
     /// <param name="notifyend">动画结束帧</param>
-    public void StartAnimation(string animname, NotifySkill notifyReady, NotifySkill notifybegin, NotifySkill notifyend)
+    public void StartAnimation(string animname, NotifySkill notifyReady, NotifySkill notifybegin, NotifySkill notifyend, NotifySkill notifyend1)
     {
         if (_animController == null) return;
         
@@ -43,11 +43,23 @@ public class AnimatorManager : MonoBehaviour
         _stateMachine.RegisterCallBack(SkillState.TriggerBegin, notifybegin); //将回调传进去
         _stateMachine.RegisterCallBack(SkillState.TriggerEnd, () =>
         {
-           this.InvokeNextFrame(() => //下一帧通知
+            if (notifyend1 != null)
+                notifyend1();
+
+            this.InvokeNextFrame(() => //下一帧通知
            {
                _stateMachine.RegisterCallBack(SkillState.TriggerEnd, notifyend);
            }); //在当前帧的下一帧 有两个end，前一个end注册的是下一帧的end
         });
+    }
+
+    /// <summary>
+    /// 打断时清空所有回调，防止残留的 end/nextFrame 回调触发
+    /// </summary>
+    public void ClearCallbacks()
+    {
+        notifyReadyInstance = null;
+        _stateMachine?.ClearAllCallback();
     }
 
     /// <summary>
@@ -57,6 +69,6 @@ public class AnimatorManager : MonoBehaviour
     {
         notifyReadyInstance();
     }
-
+    
     #endregion
 }

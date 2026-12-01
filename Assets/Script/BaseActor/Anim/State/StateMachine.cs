@@ -16,7 +16,7 @@ public class StateMachine : StateMachineBehaviour
     private Dictionary<SkillState, List<NotifySkill> > SkillDic = new Dictionary<SkillState, List<NotifySkill> >(); //保存回调的字典
     
     #region AnimaMethon
-
+    
     /// <summary>
     /// 动画状态更新后调用的
     /// </summary>
@@ -25,6 +25,8 @@ public class StateMachine : StateMachineBehaviour
     /// <param name="layerIndex">当前动画层</param>
     public override void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
+        //Debug.Log($"Time:{stateInfo.normalizedTime.ToString()}");
+        
         bIsCurrentTransition = animator.IsInTransition(layerIndex); //第一帧是当前
         if (!bIsCurrentTransition) 
         {
@@ -46,8 +48,7 @@ public class StateMachine : StateMachineBehaviour
             //CastSkillEnd1
             TriggerNotify(SkillState.TriggerEnd);
         }
-
-
+        
         bIsLastTransition = bIsCurrentTransition; //下一帧后上一帧为上一个动画切换
         LastStateInfo = stateInfo;
     }

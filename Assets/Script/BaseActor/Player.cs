@@ -13,7 +13,15 @@ public class Player : MonoBehaviour
 
     private void Update()
     {
-        SetPlayerAnimationParam();
+        if (AnimCTR != null && AnimCTR.CanBeInterrupted && HasMoveInput())
+        {
+            AnimCTR.InterruptAttack();
+        }
+        
+        if (CanMove())
+        {
+            SetPlayerAnimationParam();
+        }
     }
 
     #endregion
@@ -33,6 +41,7 @@ public class Player : MonoBehaviour
     private float _speed;
     private float KeyBoardInput; //键盘输入
     private float JoyStickInput; //遥感输入
+    private AnimController AnimCTR;
     
     //相机变量
     private Camera Cam;
@@ -44,8 +53,30 @@ public class Player : MonoBehaviour
     {
         _anim = GetComponentInChildren<Animator>(true);
         _characterController = GetComponent<CharacterController>();
+
+        if (AnimCTR == null && _anim != null)
+        {
+            AnimCTR = _anim.transform.GetComponent<AnimController>();
+        }
+    }
+
+    private bool CanMove()
+    {
+        if (AnimCTR == null) return false;
+        
+        return !AnimCTR.IsPlaying;
     }
     
+    /// <summary>是否读取到任何移动输入</summary>
+    private bool HasMoveInput()
+    {
+        float h = Input.GetAxis("Horizontal");
+        float v = Input.GetAxis("Vertical");
+        bool keyboard = MathF.Abs(h) > 0.01f || MathF.Abs(v) > 0.01f;
+        bool joy = _UIJoyStickManager != null && _UIJoyStickManager.Direction.magnitude > 0.01f;
+        return keyboard || joy;
+    }
+
     /// <summary>
     /// 玩家输入控制混合树
     /// </summary>

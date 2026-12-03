@@ -10,11 +10,12 @@ public class Npc_Actor : MonoBehaviour
         _animator = GetComponent<Animator>();
     }
 
-    private void OnTriggerEnter(Collider other)
+    public bool GetHit()
     {
-        Debug.Log(other.gameObject.name);
-        if (_animator == null) return;
+        if (_animator == null) return false;
         
         _animator.SetTrigger("getHit");
+        return true;
     }
+    
 }

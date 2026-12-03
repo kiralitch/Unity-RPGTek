@@ -1,3 +1,6 @@
+using System;
+using AttackTypeDefine;
+using GlobalEnum;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -5,14 +8,24 @@ using UnityEngine.EventSystems;
 /// 游戏遥感
 /// </summary>
 
-public class CommonJoyStick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+public class CommonJoyButton : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
+    #region Unity
+
+    #endregion
+    
     #region EventSystem Interface
     
     public Transform JoyStickHandle; //把手UI
+    public Transform Background;
     public float MaxRadius;
     public Vector3 Dir => _dir;
+    public JoyButtonType JoyType;
 
+    public GameButtonEvent PointerDown;
+    public GameButtonEvent PointerDrag;
+    public GameButtonEvent PointerExit;
+    
     private Vector3 _dir; //用于传输给玩家移动的变量
     private Vector3 PointPosition; //触碰的位置
     //手指数
@@ -28,6 +41,8 @@ public class CommonJoyStick : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         if ( (FingerId = eventData.pointerId) < -1) return;   //保存手指id
         
         PointPosition = eventData.position;
+        
+        PointerDown?.Invoke(eventData);
     }
 
     /// <summary>
@@ -56,6 +71,8 @@ public class CommonJoyStick : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         JoyStickHandle.localPosition = localpos;
         
         _dir = JoyStickHandle.localPosition.normalized;
+        
+        PointerDrag?.Invoke(eventData);
     }
 
     /// <summary>
@@ -70,6 +87,8 @@ public class CommonJoyStick : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         if(JoyStickHandle == null) return;
 
         _dir = JoyStickHandle.localPosition = Vector3.zero;
+        
+        PointerExit?.Invoke(eventData);
     }
 
     #endregion

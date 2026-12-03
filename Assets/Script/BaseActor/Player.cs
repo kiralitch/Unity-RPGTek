@@ -32,7 +32,7 @@ public class Player : MonoBehaviour
     [Range(1f, 5f)]
     public float MoveSpeed = 2.25f;
 
-    public UIJoyStickManager _UIJoyStickManager;
+    public UIManager _UIManager;
     
     private Animator _anim;
     private CharacterController _characterController;
@@ -73,7 +73,7 @@ public class Player : MonoBehaviour
         float h = Input.GetAxis("Horizontal");
         float v = Input.GetAxis("Vertical");
         bool keyboard = MathF.Abs(h) > 0.01f || MathF.Abs(v) > 0.01f;
-        bool joy = _UIJoyStickManager != null && _UIJoyStickManager.Direction.magnitude > 0.01f;
+        bool joy = _UIManager != null && _UIManager.Direction.magnitude > 0.01f;
         return keyboard || joy;
     }
 
@@ -90,7 +90,7 @@ public class Player : MonoBehaviour
         
         KeyBoardInput = MathF.Sqrt(_horizontal * _horizontal + _vertical * _vertical); //平方根计算
         //如果有摇杆输入则获取摇杆的值
-        JoyStickInput = null != _UIJoyStickManager ? _UIJoyStickManager.Direction.magnitude : 0f;
+        JoyStickInput = null != _UIManager ? _UIManager.Direction.magnitude : 0f;
 
         //动画参数只用一个 
         _speed = KeyBoardInput > JoyStickInput ? KeyBoardInput : JoyStickInput;
@@ -98,8 +98,8 @@ public class Player : MonoBehaviour
         //哪个输入更大就优先使用哪个输入
         if (JoyStickInput > KeyBoardInput)
         {
-            _horizontal = _UIJoyStickManager.Direction.x;
-            _vertical = _UIJoyStickManager.Direction.y;
+            _horizontal = _UIManager.Direction.x;
+            _vertical = _UIManager.Direction.y;
         }
 #else
         _speed = _UIJoyStickManager.Direction.magnitude; //打包后直接使用摇杆输入
@@ -131,6 +131,6 @@ public class Player : MonoBehaviour
         
         _characterController.Move(MoveSpeed * Time.deltaTime * direction);
     }
-
+    
     #endregion
 }

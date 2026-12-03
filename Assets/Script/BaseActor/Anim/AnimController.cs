@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using AttackTypeDefine;
+using DG.Tweening;
 using Global;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 /*
  * 动画控制指令
@@ -16,17 +19,25 @@ public class AnimController : MonoBehaviour
     public bool CanBeInterrupted => _bIsPlaying && _canInterrupt;
     public List<Vector2> CombotEnableColliderTime;
 
+    //UI
+    public UIManager UIMgr;
+    
     private string CurrentAnimName;
     private string AttackPre = "Base Layer.Attack";
+    private string SkillPre = "Base Layer.Skill";
     private AnimatorManager _animatorManager;
     private Animator _animator;
     private int CurrentAttackIndex = 1;
     private bool bIsReady = true;
     private bool _bIsPlaying;
     private bool _canInterrupt;
+
+    private Camera Cam;
     
     //武器
     private Player_Katana KatanaWeapon;
+    private bool bIsUsingSkill = false;
+    private SkillType _skillType;
     
     #region UnityEngine
 
@@ -39,12 +50,19 @@ public class AnimController : MonoBehaviour
     {
         _animator = GetComponent<Animator>();
         _animatorManager.InitAnima(this);
+        Cam = Camera.main;
         
         var go = GlobalHelper.FindGameObjectByName(gameObject, "KatanaWeapon");
         if (go != null)
         {
             KatanaWeapon = go.GetComponent<Player_Katana>();
+            KatanaWeapon.OnAnimaInit(this);
         }
+
+        BindEventLister();
+        
+        LoadSkillArrow(ArrowPath);
+        SkillInstance = UIMgr.AngrySkillBtn;
     }
 
     private void Update()
@@ -61,7 +79,7 @@ public class AnimController : MonoBehaviour
 #if UNITY_EDITOR
         if (Input.GetKeyDown(KeyCode.J)) //J键
         {
-            CastSkill();
+            CastSkill(SkillType.LightAttack);
         }
 #else
         
@@ -72,17 +90,27 @@ public class AnimController : MonoBehaviour
     /// <summary>
     /// 技能执行
     /// </summary>
-    private void CastSkill()
+    private void CastSkill(SkillType skillType)
     {
         if (!bIsReady) return; //收招动画前不执行
+
+        _skillType = skillType;
         
-        if (CurrentAttackIndex > MaxCombotAttack)
-            CurrentAttackIndex = MinCombotAttack;
+        if (skillType == SkillType.LightAttack) //普通攻击
+        {
+            if (CurrentAttackIndex > MaxCombotAttack)
+                CurrentAttackIndex = MinCombotAttack;
+            
+            CurrentAnimName = AttackPre + CurrentAttackIndex.ToString();
+        }
+        else if (skillType == SkillType.AngrySkill) //技能攻击
+        {
+            CurrentAnimName = SkillPre + ((int)skillType).ToString();
+        }
         
         bIsReady = false;           // 出招立即锁连招，直到收招事件
         _canInterrupt = false;      // 出招阶段不可打断
         
-        CurrentAnimName = AttackPre + CurrentAttackIndex.ToString();
         _animatorManager.StartAnimation(
             CurrentAnimName,
             CastSkillReady,
@@ -105,23 +133,28 @@ public class AnimController : MonoBehaviour
     private void CastSkillBegin()
     {
         bIsReady = false;
-        
-        //KatanaWeapon.OnStartWeaponController(Animator, 0.1f, 0.3f); //通知动画开始
-        CurrentAttackIndex++;
-        _bIsPlaying = true;
 
+        if (_skillType == SkillType.LightAttack)
+        {
+            CurrentAttackIndex++;
+            _bIsPlaying = true;
+        }
+        
         //TODO 加载特效
         
     }
 
     private void CastSkillEnd()
     {
-        //Debug.Log($"攻击结束:{CurrentAttackIndex}");
-        CurrentAttackIndex = MinCombotAttack;
-        _bIsPlaying = false;
-        _canInterrupt = false;
-
+        if (_skillType == SkillType.LightAttack)
+        {
+            CurrentAttackIndex = MinCombotAttack;
+            _canInterrupt = false;
+            
+        }
+        
         bIsReady = true;
+        _bIsPlaying = false;
     }
 
     /// <summary>
@@ -129,9 +162,17 @@ public class AnimController : MonoBehaviour
     /// </summary>
     private void CastSkillEnd1()
     {
-        //Debug.Log(CurrentAttackIndex - 1);
-        Vector2 temp = CombotEnableColliderTime[CurrentAttackIndex - 2];
-        KatanaWeapon.OnStartWeaponController(Animator, temp.x, temp.y); //通知动画开始
+        if (_skillType == SkillType.LightAttack)
+        {
+            int idx = CurrentAttackIndex - 2; //获取不同连招的伤害区间
+            if (CombotEnableColliderTime == null || idx < 0 || idx >= CombotEnableColliderTime.Count) 
+            {
+                return;
+            }
+        
+            Vector2 temp = CombotEnableColliderTime[idx];
+            KatanaWeapon.OnStartWeaponController(Animator, temp.x, temp.y); //通知动画开始
+        }
     }
 
     /// <summary>
@@ -159,5 +200,138 @@ public class AnimController : MonoBehaviour
         }
     }
     
+    #endregion
+
+    #region AngrySkill
+
+    public float AngrySkillDistance = 1f;
+    
+    private AngrySkillButton SkillInstance;
+    private Vector3 SkillTransform;
+    
+    public void OnNotifyAngry()
+    {
+        OnModifyFSV(10);
+    }
+
+    public void OnModifyFSV(int value)
+    {
+        if (UIMgr == null) return;
+
+        UIMgr.OnModifyFSV(value);
+    }
+
+    public void OnAngrySkillBegin(PointerEventData eventData)
+    {
+        //Debug.Log("OnAngryEventBegin");
+
+        if (bIsUsingSkill)
+            return;
+
+        bIsUsingSkill = true;
+        //Time.timeScale = 0.1f;  //按下时时间变慢（子弹时间）
+        CacheSkillArrow.SetActive(true);
+        
+        SkillTransform =
+            SkillInstance.Dir.x * Cam.transform.right + SkillInstance.Dir.y * Cam.transform.forward;
+
+        if (SkillTransform == Vector3.zero)
+            SkillTransform = transform.forward;
+
+        SkillTransform.y = 0f;
+
+        CacheSkillArrow.transform.forward = SkillTransform;
+    }
+
+    public void OnAngrySkillDrag(PointerEventData eventData)
+    {
+        //Debug.Log("OnAngryEventDrag");
+        //设置箭头向前位置为缓存的摇杆位置的向量(相机位置)
+        SkillTransform =
+            SkillInstance.Dir.x * Cam.transform.right + SkillInstance.Dir.y * Cam.transform.forward;
+
+        if (SkillTransform == Vector3.zero)
+            SkillTransform = transform.forward;
+
+        SkillTransform.y = 0f;
+
+        CacheSkillArrow.transform.forward = SkillTransform;
+    }
+
+    public void OnAngrySkillExit(PointerEventData eventData)
+    {
+        //Debug.Log("OnAngryEventExit");
+        
+        SkillTransform = Vector3.zero;
+        CacheSkillArrow.SetActive(false);
+        
+        //TODO 释放技能
+        CastSkill(SkillType.AngrySkill);
+
+        var pos = transform.position + CacheSkillArrow.transform.forward * AngrySkillDistance;
+        transform.DOMove(pos, 0.7f).onComplete += () =>
+        {
+            bIsUsingSkill = false;
+        };
+
+        transform.DOLookAt(pos, 0.35f);
+        
+        OnModifyFSV(-25);
+    }
+
+    /// <summary>
+    /// 绑定摇杆事件函数
+    /// </summary>
+    private void BindEventLister()
+    {
+        UIMgr.AngrySkillBtn.PointerDown.AddListener((evt) => OnAngrySkillBegin(evt));
+        UIMgr.AngrySkillBtn.PointerDrag.AddListener((evt)=> OnAngrySkillDrag(evt));
+        UIMgr.AngrySkillBtn.PointerExit.AddListener((evt) => OnAngrySkillExit(evt));
+    }
+
+    #endregion
+
+    #region LoadSkillUI
+
+    public GameObject CacheSkillArrow => _cacheSkillArrow;
+    public string ArrowPath;
+    
+    private GameObject _cacheSkillArrow = null;
+
+    /// <summary>
+    /// 异步加载技能箭头
+    /// </summary>
+    /// <param name="path"></param>
+    private void LoadSkillArrow(string path)
+    {
+        if (_cacheSkillArrow != null) return;
+
+        Resources.LoadAsync<GameObject>(path).completed += (op) =>
+        {
+            var rr = op as ResourceRequest;
+            if (rr == null || rr.asset == null)
+            {
+                Debug.Log($"{ArrowPath}加载失败");
+                return;
+            }
+
+            //初始化
+            _cacheSkillArrow = Instantiate(
+                rr.asset as GameObject,
+                transform.position,
+                transform.rotation
+                );
+
+            _cacheSkillArrow.transform.parent = transform;
+
+            //设置向量、旋转和缩放均为初始
+            _cacheSkillArrow.transform.localPosition = Vector3.zero;
+            _cacheSkillArrow.transform.localRotation = Quaternion.identity;
+            _cacheSkillArrow.transform.localScale = Vector3.one;  
+            
+            _cacheSkillArrow.SetActive(false);
+        };
+    }
+
     #endregion
 }

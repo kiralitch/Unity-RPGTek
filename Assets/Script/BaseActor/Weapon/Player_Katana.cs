@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /*
@@ -13,10 +14,10 @@ public class Player_Katana : MonoBehaviour
 
     private float StartPercent;
     private float EndPercent;
-    private float CurrentPercent;
-    private float LastPercent;
-    private AnimatorStateInfo _stateInfo;
     private bool _isActive;
+
+    // 本次挥砍已命中的碰撞体，保证一次挥砍对同一目标只结算一次
+    private readonly HashSet<Collider> _hitThisSwing = new HashSet<Collider>();
 
     #region Unity
 
@@ -39,6 +40,7 @@ public class Player_Katana : MonoBehaviour
         StartPercent = StartPer;
         EndPercent = EndPer;
         _isActive = false;
+        _hitThisSwing.Clear();       // 新一刀，清空命中记录
         SetBoxColliderEnable(false); // 每刀启动先确保关闭
         
         StopAllCoroutines();
@@ -98,6 +100,42 @@ public class Player_Katana : MonoBehaviour
         if (_boxCollider == null) return;
         //Debug.Log(bSetAble);
         _boxCollider.enabled = bSetAble;
+    }
+
+    #endregion
+
+    #region PlayerMessage
+
+    private AnimController _animController;
+    
+    public void OnAnimaInit(AnimController controller)
+    {
+        _animController = controller;
+    }
+
+    #endregion
+    
+    #region ColliderMethon
+    
+    private void OnTriggerStay(Collider other)
+    {
+        if (other.CompareTag("Player")) return;
+        
+        if (!_isActive) return;              // 只在碰撞箱开启期间结算
+        if (other == null) return;
+        if (_hitThisSwing.Contains(other)) return; // 本次挥砍已命中过
+
+        var Actor = other.GetComponentInParent<Npc_Actor>();
+        if (Actor != null)
+        {
+            //敌人播放动画
+            if (Actor.GetHit())
+            {
+                _hitThisSwing.Add(other);    // 标记本次挥砍已命中
+                //玩家增加怒气
+                _animController.OnNotifyAngry();
+            }
+        }
     }
 
     #endregion

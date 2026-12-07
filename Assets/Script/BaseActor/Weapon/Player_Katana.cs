@@ -9,6 +9,8 @@ using UnityEngine;
 
 public class Player_Katana : MonoBehaviour
 {
+    public LayerMask HitLayers;   // 面板上勾 Enemy
+    
     private BoxCollider _boxCollider;
     private Animator _animator;
 
@@ -51,21 +53,23 @@ public class Player_Katana : MonoBehaviour
     private IEnumerator WaitToPlayAsync()
     {
         // 等攻击过渡结束、真正进入攻击 State
-        while (_animator.IsInTransition(0))
-            yield return null;
+        /*while (_animator.IsInTransition(0))
+            yield return null;*/
 
         while (true)
         {
             AnimatorStateInfo info = _animator.GetCurrentAnimatorStateInfo(0);
 
             // 若已切离攻击状态，直接关闭退出
-            if (!info.IsTag("Attack") && !IsAttackStateName(info))
+            /*if (!info.IsTag("Attack") && !IsAttackStateName(info))
             {
                 SetBoxColliderEnable(false);
                 _isActive = false;
                 yield break;
-            }
+            }*/
 
+            //_isActive = false;
+            
             float percent = info.normalizedTime % 1.0f;
 
             // 进入区间开，离开区间关
@@ -119,22 +123,18 @@ public class Player_Katana : MonoBehaviour
     
     private void OnTriggerStay(Collider other)
     {
-        if (other.CompareTag("Player")) return;
-        
-        if (!_isActive) return;              // 只在碰撞箱开启期间结算
+        if (!_isActive) return;
         if (other == null) return;
-        if (_hitThisSwing.Contains(other)) return; // 本次挥砍已命中过
+        if ((HitLayers.value & (1 << other.gameObject.layer)) == 0) return; // 不在目标层直接跳过
+        if (_hitThisSwing.Contains(other)) return;
 
         var Actor = other.GetComponentInParent<Npc_Actor>();
-        if (Actor != null)
+        if (Actor == null) return;
+
+        if (Actor.GetHit())
         {
-            //敌人播放动画
-            if (Actor.GetHit())
-            {
-                _hitThisSwing.Add(other);    // 标记本次挥砍已命中
-                //玩家增加怒气
-                _animController.OnNotifyAngry();
-            }
+            _hitThisSwing.Add(other);
+            _animController.OnNotifyAngry();
         }
     }
 

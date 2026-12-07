@@ -33,10 +33,6 @@ public class AnimatorManager : MonoBehaviour
     {
         if (_animController == null) return;
         
-        _animController.Animator.SetTrigger(animname);
-
-        notifyReadyInstance = notifyReady;
-        
         //清空
         _stateMachine.ClearAllCallback();
         
@@ -51,6 +47,10 @@ public class AnimatorManager : MonoBehaviour
                _stateMachine.RegisterCallBack(SkillState.TriggerEnd, notifyend);
            }); //在当前帧的下一帧 有两个end，前一个end注册的是下一帧的end
         });
+        
+        _animController.Animator.SetTrigger(animname);
+        
+        notifyReadyInstance = notifyReady;
     }
 
     /// <summary>

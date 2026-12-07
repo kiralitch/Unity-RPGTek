@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 /*
  * 全局工具
@@ -40,6 +42,101 @@ namespace Global
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// 异步加载并初始化
+        /// </summary>
+        /// <param name="path"></param>
+        /// <param name="pos"></param>
+        /// <param name="rot"></param>
+        /// <param name="onLoaded"></param>
+        public static void InstantiateAsyncMyPrefab(
+            string path,
+            Vector3 pos,
+            Quaternion rot,
+            Action<GameObject> onLoaded
+            )
+        {
+            if (path == String.Empty)
+            {
+                Debug.Log($"{path}路径为空!");
+                onLoaded?.Invoke(null);
+                return;
+            }
+            
+            //异步加载
+            var req = Resources.LoadAsync<GameObject>(path);
+            req.completed += (op) =>
+            {
+                var rr = op as ResourceRequest;
+                var asset = rr?.asset as GameObject;
+                if (asset == null)
+                {
+                    Debug.Log($"{path} 加载失败");
+                    onLoaded?.Invoke(null);
+                    return;
+                }
+
+                GameObject prefab = Object.Instantiate(asset);
+                prefab.name = asset.name;
+                prefab.transform.SetPositionAndRotation(pos, rot);
+                prefab.transform.localScale = Vector3.one;
+
+                onLoaded?.Invoke(prefab);
+            };
+        }
+        
+        /// <summary>
+        /// 重载，可赋上父类骨骼
+        /// </summary>
+        /// <param name="path"></param>
+        /// <param name="parent"></param>
+        /// <param name="pos"></param>
+        /// <param name="rot"></param>
+        /// <param name="onLoaded"></param>
+        public static void InstantiateAsyncMyPrefab(
+            string path,
+            Transform parent,
+            Vector3 pos,
+            Quaternion rot,
+            Action<GameObject> onLoaded
+        )
+        {
+            if (path == String.Empty)
+            {
+                Debug.Log($"{path}路径为空!");
+                onLoaded?.Invoke(null);
+                return;
+            }
+            
+            //异步加载
+            var req = Resources.LoadAsync<GameObject>(path);
+            req.completed += (op) =>
+            {
+                var rr = op as ResourceRequest;
+                var asset = rr?.asset as GameObject;
+                if (asset == null)
+                {
+                    Debug.Log($"{path} 加载失败");
+                    onLoaded?.Invoke(null);
+                    return;
+                }
+
+                if (parent == null)
+                {
+                    Debug.Log($"{parent.gameObject.name} 父类不存在");
+                    onLoaded?.Invoke(null);
+                    return;
+                }
+
+                GameObject prefab = Object.Instantiate(asset, parent);
+                prefab.name = asset.name;
+                prefab.transform.SetPositionAndRotation(pos, rot);
+                prefab.transform.localScale = Vector3.one;
+
+                onLoaded?.Invoke(prefab);
+            };
         }
     }
 }

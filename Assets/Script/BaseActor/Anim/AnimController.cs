@@ -18,6 +18,7 @@ public class AnimController : MonoBehaviour
     public bool IsPlaying => _bIsPlaying;
     public bool CanBeInterrupted => _bIsPlaying && _canInterrupt;
     public List<Vector2> CombotEnableColliderTime;
+    public List<Vector2> SkillColliderTime;
 
     //UI
     public UIManager UIMgr;
@@ -31,6 +32,7 @@ public class AnimController : MonoBehaviour
     private bool bIsReady = true;
     private bool _bIsPlaying;
     private bool _canInterrupt;
+    private string SkillPrePath = "Skills/";
 
     private Camera Cam;
     
@@ -126,7 +128,7 @@ public class AnimController : MonoBehaviour
     private void CastSkillReady()
     {
         bIsReady = true;
-        _canInterrupt = true; 
+        _canInterrupt = true;  //播放收招动画时可打断
         //Debug.Log("动画准备");
     }
 
@@ -135,24 +137,40 @@ public class AnimController : MonoBehaviour
         bIsReady = false;
 
         if (_skillType == SkillType.LightAttack)
-        {
+        {   
+            //加载特效
+            string path = SkillPrePath + (1000 + CurrentAttackIndex).ToString();
+            GameObject skillPrefab = null;
+            GlobalHelper.InstantiateAsyncMyPrefab(
+                path, 
+                GlobalHelper.FindGameObjectByName(gameObject, "add_weapon_r").transform,
+                transform.position,
+                Quaternion.identity,
+                (go) =>
+                {
+                    skillPrefab = go;
+                    
+                    var manager = skillPrefab.GetComponent<SEActinoManager>();
+                    manager?.SetOwner(gameObject);
+                });
+            
             CurrentAttackIndex++;
-            _bIsPlaying = true;
         }
         
-        //TODO 加载特效
-        
+        _bIsPlaying = true;
     }
 
+    /// <summary>
+    /// 结束，恢复不可打断s
+    /// </summary>
     private void CastSkillEnd()
     {
         if (_skillType == SkillType.LightAttack)
         {
             CurrentAttackIndex = MinCombotAttack;
-            _canInterrupt = false;
-            
         }
         
+        _canInterrupt = false;
         bIsReady = true;
         _bIsPlaying = false;
     }
@@ -162,6 +180,8 @@ public class AnimController : MonoBehaviour
     /// </summary>
     private void CastSkillEnd1()
     {
+        Vector2 temp = Vector2.zero;
+        
         if (_skillType == SkillType.LightAttack)
         {
             int idx = CurrentAttackIndex - 2; //获取不同连招的伤害区间
@@ -170,9 +190,14 @@ public class AnimController : MonoBehaviour
                 return;
             }
         
-            Vector2 temp = CombotEnableColliderTime[idx];
-            KatanaWeapon.OnStartWeaponController(Animator, temp.x, temp.y); //通知动画开始
+            temp = CombotEnableColliderTime[idx];
         }
+        else if (_skillType == SkillType.AngrySkill)
+        {
+            temp = SkillColliderTime[(int)_skillType - 1];
+        }
+        
+        KatanaWeapon.OnStartWeaponController(Animator, temp.x, temp.y); //存储动画伤害区间
     }
 
     /// <summary>
@@ -205,7 +230,8 @@ public class AnimController : MonoBehaviour
     #region AngrySkill
 
     public float AngrySkillDistance = 1f;
-    
+
+    private bool bIsFinishAngrySkill = false;
     private AngrySkillButton SkillInstance;
     private Vector3 SkillTransform;
     
@@ -221,6 +247,8 @@ public class AnimController : MonoBehaviour
         UIMgr.OnModifyFSV(value);
     }
 
+    #region EventSystem Interface
+
     public void OnAngrySkillBegin(PointerEventData eventData)
     {
         //Debug.Log("OnAngryEventBegin");
@@ -228,6 +256,7 @@ public class AnimController : MonoBehaviour
         if (bIsUsingSkill)
             return;
 
+        bIsFinishAngrySkill = true;
         bIsUsingSkill = true;
         //Time.timeScale = 0.1f;  //按下时时间变慢（子弹时间）
         CacheSkillArrow.SetActive(true);
@@ -240,11 +269,13 @@ public class AnimController : MonoBehaviour
 
         SkillTransform.y = 0f;
 
-        CacheSkillArrow.transform.forward = SkillTransform;
+        CacheSkillArrow.transform.forward = SkillTransform; //将箭头方向指向拖拽方向
     }
 
     public void OnAngrySkillDrag(PointerEventData eventData)
     {
+        if (!bIsFinishAngrySkill) return;
+        
         //Debug.Log("OnAngryEventDrag");
         //设置箭头向前位置为缓存的摇杆位置的向量(相机位置)
         SkillTransform =
@@ -261,6 +292,7 @@ public class AnimController : MonoBehaviour
     public void OnAngrySkillExit(PointerEventData eventData)
     {
         //Debug.Log("OnAngryEventExit");
+        if (!bIsFinishAngrySkill) return;
         
         SkillTransform = Vector3.zero;
         CacheSkillArrow.SetActive(false);
@@ -272,6 +304,7 @@ public class AnimController : MonoBehaviour
         transform.DOMove(pos, 0.7f).onComplete += () =>
         {
             bIsUsingSkill = false;
+            bIsFinishAngrySkill = false;
         };
 
         transform.DOLookAt(pos, 0.35f);
@@ -279,6 +312,8 @@ public class AnimController : MonoBehaviour
         OnModifyFSV(-25);
     }
 
+    #endregion
+    
     /// <summary>
     /// 绑定摇杆事件函数
     /// </summary>

@@ -25,25 +25,38 @@ public class SE_ActionTakeDamge : SE_BaseAction
 
         //TODO if (bIsTakeDamage)
        
-            // Defencer的HP
-            // Attacker的攻击力
+        // Defencer的HP
+        var hp = Defencer.BaseAttri[AttributesType.HP];
+        // Attacker的攻击力
+        var attack = Attacker.BaseAttri[AttributesType.Attack];
 
-        //播放动画
-        switch (InjureAnimation)
+        hp -= attack;
+
+        if (hp < 0)
         {
-            case StateID.GetHit:
+            //die
+            Defencer.BaseAttri[AttributesType.HP] = 0;
+            Defencer.PlayAnimation("Base Layer.Die");
+        }
+        else
+        {
+            Defencer.BaseAttri[AttributesType.HP] = hp;
+            
+            //播放动画
+            switch (InjureAnimation)
             {
-                Defencer.PlayAnimation("Base Layer.GetHit");
-                break;
-            }
-            case StateID.FlyAway:
-            {
-                //TODO 击飞
+                case StateID.GetHit:
+                {
+                    Defencer.PlayAnimation("Base Layer.GetHit");
+                    break;
+                }
+                case StateID.FlyAway:
+                {
+                    //TODO 击飞
                     
-                break;
-            }
-        }    
-        
-
+                    break;
+                }
+            }    
+        }
     }
 }

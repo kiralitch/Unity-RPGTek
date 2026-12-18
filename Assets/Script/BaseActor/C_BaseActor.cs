@@ -17,9 +17,13 @@ public class C_BaseActor : MonoBehaviour
     
     public List<Vector2> CombotEnableColliderTime;
     public List<Vector2> SkillColliderTime;
-
+    
     [HideInInspector]
     public Vector3 CacheHitPoint;
+
+    public BaseAttributes BaseAttri => _BaseAttributes;
+    
+    private BaseAttributes _BaseAttributes;
     
     protected int _typeId;
     protected Animator _animator;

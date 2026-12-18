@@ -49,6 +49,15 @@ namespace AttackTypeDefine
         FlyAway //击飞
     }
 
+    /* 数据库类型：用于存放角色属性 */
+    public enum AttributesType
+    {
+        NULL = -1,
+        HP,
+        Attack,
+        Size, //数组大小
+    }
+
     /* 用于EventSystem的交互接口 */
     public class GameButtonEvent : UnityEvent<PointerEventData>
     {

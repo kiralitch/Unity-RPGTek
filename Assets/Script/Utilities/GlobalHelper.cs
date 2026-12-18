@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -137,6 +138,22 @@ namespace Global
 
                 onLoaded?.Invoke(prefab);
             };
+        }
+
+        /// <summary>
+        /// 安全字符串组合，减少GC
+        /// </summary>
+        /// <param name="a"></param>
+        /// <param name="b"></param>
+        /// <returns></returns>
+        public static string CombingString(string a, string b)
+        {
+            StringBuilder sb = new StringBuilder();
+
+            sb.Append(a);
+            sb.Append(b);
+
+            return sb.ToString();
         }
     }
 }

@@ -19,7 +19,7 @@ public class AnimatorManager : MonoBehaviour
         if (animController == null) return;
         
         _animController = animController;
-        _stateMachine = _animController.Animator.GetBehaviour<StateMachine>(); //获取动画层Behaviour
+        _stateMachine = _animController.Anima.GetBehaviour<StateMachine>(); //获取动画层Behaviour
     }
 
     /// <summary>
@@ -48,7 +48,7 @@ public class AnimatorManager : MonoBehaviour
            }); //在当前帧的下一帧 有两个end，前一个end注册的是下一帧的end
         });
         
-        _animController.Animator.SetTrigger(animname);
+        _animController.Anima.SetTrigger(animname);
         
         notifyReadyInstance = notifyReady;
     }

@@ -1,20 +1,13 @@
-using System;
-using UnityEngine;
 
-public class Npc_Actor : MonoBehaviour
+
+public class Npc_Actor : C_BaseActor
 {
-    private Animator _animator;
-
-    private void Awake()
-    {
-        _animator = GetComponent<Animator>();
-    }
 
     public bool GetHit()
     {
-        if (_animator == null) return false;
+        if (Anim == null) return false;
         
-        _animator.SetTrigger("getHit");
+        Anim.SetTrigger("getHit");
         return true;
     }
     

@@ -7,5 +7,12 @@ using UnityEngine;
 
 public class SE_DateStore : MonoBehaviour
 {
-    public GameObject Onwer { get; set; }
+    [HideInInspector]
+    public GameObject Onwer;
+    [HideInInspector]
+    public GameObject Target;
+    [HideInInspector]
+    public SEActinoManager ActionManager;
+    [HideInInspector]
+    public SEAction_BuffInfo BuffInfo;
 }

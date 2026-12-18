@@ -2,7 +2,7 @@
 
 public class SE_Destruction : SE_BaseAction
 {
-    public override void TriggerAvtion()
+    public override void TriggerAction()
     {
         Destroy(gameObject);
     }

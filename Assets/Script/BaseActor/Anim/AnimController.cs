@@ -10,16 +10,18 @@ using UnityEngine.EventSystems;
  * 
  */
 
-public class AnimController : MonoBehaviour
+public class AnimController : C_BaseActor
 {
-    public Animator Animator => _animator;
+    public Animator Anima => _animator;
     public int MaxCombotAttack = 3;
     public int MinCombotAttack = 1;
     public bool IsPlaying => _bIsPlaying;
     public bool CanBeInterrupted => _bIsPlaying && _canInterrupt;
-    public List<Vector2> CombotEnableColliderTime;
-    public List<Vector2> SkillColliderTime;
 
+    public string WeaponSocket = "add_weapon_r";
+    
+    public int TYPEID = 1000;
+    
     //UI
     public UIManager UIMgr;
     
@@ -27,7 +29,6 @@ public class AnimController : MonoBehaviour
     private string AttackPre = "Base Layer.Attack";
     private string SkillPre = "Base Layer.Skill";
     private AnimatorManager _animatorManager;
-    private Animator _animator;
     private int CurrentAttackIndex = 1;
     private bool bIsReady = true;
     private bool _bIsPlaying;
@@ -37,7 +38,7 @@ public class AnimController : MonoBehaviour
     private Camera Cam;
     
     //武器
-    private Player_Katana KatanaWeapon;
+    //private Player_Katana KatanaWeapon;
     private bool bIsUsingSkill = false;
     private SkillType _skillType;
     
@@ -48,18 +49,20 @@ public class AnimController : MonoBehaviour
         _animatorManager = gameObject.AddComponent<AnimatorManager>(); //动态加载
     }
 
-    private void Start()
+    protected override void Start()
     {
-        _animator = GetComponent<Animator>();
+        base.Start();
+        
+        _typeId = TYPEID;
         _animatorManager.InitAnima(this);
         Cam = Camera.main;
         
-        var go = GlobalHelper.FindGameObjectByName(gameObject, "KatanaWeapon");
+        /*var go = GlobalHelper.FindGameObjectByName(gameObject, "KatanaWeapon");
         if (go != null)
         {
-            KatanaWeapon = go.GetComponent<Player_Katana>();
-            KatanaWeapon.OnAnimaInit(this);
-        }
+            //KatanaWeapon = go.GetComponent<Player_Katana>();
+            //KatanaWeapon.OnAnimaInit(this);
+        }*/
 
         BindEventLister();
         
@@ -143,7 +146,7 @@ public class AnimController : MonoBehaviour
             GameObject skillPrefab = null;
             GlobalHelper.InstantiateAsyncMyPrefab(
                 path, 
-                GlobalHelper.FindGameObjectByName(gameObject, "add_weapon_r").transform,
+                GlobalHelper.FindGameObjectByName(gameObject, WeaponSocket).transform,
                 transform.position,
                 Quaternion.identity,
                 (go) =>
@@ -180,7 +183,9 @@ public class AnimController : MonoBehaviour
     /// </summary>
     private void CastSkillEnd1()
     {
-        Vector2 temp = Vector2.zero;
+        
+        
+        /*Vector2 temp = Vector2.zero;
         
         if (_skillType == SkillType.LightAttack)
         {
@@ -195,9 +200,9 @@ public class AnimController : MonoBehaviour
         else if (_skillType == SkillType.AngrySkill)
         {
             temp = SkillColliderTime[(int)_skillType - 1];
-        }
+        }*/
         
-        KatanaWeapon.OnStartWeaponController(Animator, temp.x, temp.y); //存储动画伤害区间
+        //KatanaWeapon.OnStartWeaponController(Animator, temp.x, temp.y); //存储动画伤害区间
     }
 
     /// <summary>

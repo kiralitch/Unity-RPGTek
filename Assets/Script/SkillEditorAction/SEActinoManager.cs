@@ -6,7 +6,7 @@ public class SEActinoManager : SE_BaseAction
     public SkillBindType BindType;
     public string BindObjName = "";
     
-    public override void TriggerAvtion()
+    public override void TriggerAction()
     {
         Destroy(gameObject);
     }
@@ -24,6 +24,7 @@ public class SEActinoManager : SE_BaseAction
             if (data == null) continue;
 
             data.Onwer = onwer;
+            data.ActionManager = this;
         }
     }
 }

@@ -39,7 +39,7 @@ public class SE_SpawnWorld : SE_BaseAction
         
         if (socket == null)
         {
-            _owner = socket;
+            socket = _owner;
         }
         
         //spawn effect
@@ -63,7 +63,7 @@ public class SE_SpawnWorld : SE_BaseAction
 
     #region ParentInterface
 
-    public override void TriggerAvtion()
+    public override void TriggerAction()
     {
         FXInit(); //延迟触发特效
     }

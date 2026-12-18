@@ -1,5 +1,124 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2778522697992818060
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4190466356662720674}
+  - component: {fileID: 6094953758941860757}
+  - component: {fileID: 4233184629142838080}
+  - component: {fileID: 1287680814688865973}
+  - component: {fileID: 2861430741519724148}
+  - component: {fileID: 3928387249144051488}
+  m_Layer: 0
+  m_Name: DamageOwner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4190466356662720674
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2778522697992818060}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2308706697904892345}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6094953758941860757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2778522697992818060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 965e7c84ff0da0b4094c0dc80e8ed7ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Onwer: {fileID: 0}
+  Target: {fileID: 0}
+  ActionManager: {fileID: 0}
+  BuffInfo: {fileID: 0}
+--- !u!114 &4233184629142838080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2778522697992818060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12569cf3b2ff5104290346f7f3319909, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Duration: 0
+  TimeTriggerType: 0
+  SocketName: add_weapon_r
+  OffsetPosition: {x: 0, y: 0, z: 0.75}
+  OffsetRotation: {x: 0, y: 90, z: 0}
+--- !u!114 &1287680814688865973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2778522697992818060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3b6840c1b9281349a43ef0815bed441, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Duration: 1
+  TimeTriggerType: 0
+--- !u!65 &2861430741519724148
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2778522697992818060}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Size: {x: 1.76, y: 0.67, z: 0.58}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &3928387249144051488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2778522697992818060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 908f0bcf565cb7748bd6e5577775a3f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Duration: 0
+  TimeTriggerType: 1
+  BuffID: 100101
 --- !u!1 &8231768191577690129
 GameObject:
   m_ObjectHideFlags: 0
@@ -45,6 +164,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 965e7c84ff0da0b4094c0dc80e8ed7ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  Onwer: {fileID: 0}
+  Target: {fileID: 0}
+  ActionManager: {fileID: 0}
+  BuffInfo: {fileID: 0}
 --- !u!114 &5723425401387301910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95,6 +218,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 4190466356662720674}
   - {fileID: 8331378105743976822}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

@@ -40,7 +40,7 @@ public class SE_BaseAction : MonoBehaviour
     /// <summary>
     /// 用于特效刚刚初始化后被其他脚本计时
     /// </summary>
-    public void OnTriggerStart()
+    public virtual void OnTriggerStart()
     {
         StopCoroutine(TimeTriggerAction());
         
@@ -63,14 +63,21 @@ public class SE_BaseAction : MonoBehaviour
         
         if(!bIsTriggered) yield break;
         
-        TriggerAvtion();
+        TriggerAction();
     }
 
     /// <summary>
     /// 用于重写延迟触发的函数
     /// </summary>
-    public virtual void TriggerAvtion()
+    public virtual void TriggerAction()
     {
         
+    }
+
+    public SE_DateStore GetDateStore()
+    {
+        SE_DateStore ds = gameObject.GetComponent<SE_DateStore>();
+
+        return ds != null ? ds : null;
     }
 }

@@ -10,7 +10,8 @@ public class SEActinoManagerEditor : SkillActionBaseEditor
     private string[] BindTypeName = new[]
     {
         "世界位置",
-        "自身位置"
+        "自身位置",
+        "伤害绑定自己"
     };
     
     public override void OnInspectorGUI()
@@ -48,6 +49,7 @@ public class SEActinoManagerEditor : SkillActionBaseEditor
         
         #endregion
         
+        //用于快速使用编辑器来生成游戏对象，不需要频繁操作
         #region 确认按钮
 
         EditorGUILayout.BeginHorizontal();
@@ -72,6 +74,16 @@ public class SEActinoManagerEditor : SkillActionBaseEditor
                 case SkillBindType.EffectOwner:
                 {
                     //TODO 
+                    
+                    break;
+                }
+                case SkillBindType.DamageBindOwner:
+                {
+                    obj.AddComponent<SE_ActionDamage_BindOwner>();
+                    obj.AddComponent<SE_Destruction>();
+                    BoxCollider boxCollider = obj.AddComponent<BoxCollider>();
+                    boxCollider.isTrigger = true;
+                    boxCollider.enabled = false;
                     
                     break;
                 }

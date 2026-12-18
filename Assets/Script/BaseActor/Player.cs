@@ -5,7 +5,7 @@ public class Player : MonoBehaviour
 {
     #region UnityFunction
     
-    private void Awake()
+    private void Start()
     {
         AnimInit();
         Cam = Camera.main;
@@ -32,9 +32,9 @@ public class Player : MonoBehaviour
     [Range(1f, 5f)]
     public float MoveSpeed = 2.25f;
 
+    public Animator Anim => _anim;
     public UIManager _UIManager;
     
-    private Animator _anim;
     private CharacterController _characterController;
     private float _horizontal;
     private float _vertical;
@@ -45,6 +45,7 @@ public class Player : MonoBehaviour
     
     //相机变量
     private Camera Cam;
+    private Animator _anim;
 
     /// <summary>
     /// 动画机初始化
@@ -54,9 +55,9 @@ public class Player : MonoBehaviour
         _anim = GetComponentInChildren<Animator>(true);
         _characterController = GetComponent<CharacterController>();
 
-        if (AnimCTR == null && _anim != null)
+        if (AnimCTR == null && Anim != null)
         {
-            AnimCTR = _anim.transform.GetComponent<AnimController>();
+            AnimCTR = Anim.transform.GetComponent<AnimController>();
         }
     }
 
@@ -82,7 +83,7 @@ public class Player : MonoBehaviour
     /// </summary>
     private void SetPlayerAnimationParam()
     {
-        if (_anim == null) return;
+        if (Anim == null) return;
         
 #if UNITY_EDITOR //只能在unity编辑器上执行
         _horizontal = Input.GetAxis("Horizontal");
@@ -108,7 +109,7 @@ public class Player : MonoBehaviour
         _vertical = _UIJoyStickManager.Direction.y;
 #endif
         //动画计算
-        _anim.SetFloat("IdleForWalk", _speed);
+        Anim.SetFloat("IdleForWalk", _speed);
 
         if (_speed > 0.01f)
         {

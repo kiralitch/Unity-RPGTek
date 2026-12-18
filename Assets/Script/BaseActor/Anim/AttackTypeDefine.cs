@@ -8,7 +8,8 @@ namespace AttackTypeDefine
     public enum SkillBindType
     {
         EffectWorld = 0,
-        EffectOwner
+        EffectOwner,
+        DamageBindOwner
     }
 
     /* 触发类型（自动 or 手动） */
@@ -30,6 +31,22 @@ namespace AttackTypeDefine
     {
         TriggerBegin,
         TriggerEnd
+    }
+
+    /* 角色阵容 */
+    public enum ActorSide
+    {
+        Player,
+        Enemy,
+        NPC
+    }
+
+    /* 受击状态 */
+    public enum StateID
+    {
+        NULL = -1, 
+        GetHit, //受击
+        FlyAway //击飞
     }
 
     /* 用于EventSystem的交互接口 */
